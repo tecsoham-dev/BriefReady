@@ -39,8 +39,28 @@ print("Environment file found:", ENV_FILE.exists())
 print("Gemini key loaded:", bool(GEMINI_API_KEY))
 print("MongoDB URI loaded:", bool(MONGODB_URI))
 
-# Gemini client
-client = genai.Client(api_key=GEMINI_API_KEY) if GEMINI_API_KEY else None
+# Retry only temporary Gemini/API availability errors.
+# "attempts" includes the first request, so 5 means up to 4 retries.
+GEMINI_RETRYABLE_STATUS_CODES = [408, 429, 500, 502, 503, 504, 529]
+
+# Gemini client with bounded exponential backoff for temporary failures.
+client = (
+    genai.Client(
+        api_key=GEMINI_API_KEY,
+        http_options=types.HttpOptions(
+            retry_options=types.HttpRetryOptions(
+                attempts=5,
+                initial_delay=1.0,
+                max_delay=8.0,
+                exp_base=2.0,
+                jitter=1.0,
+                http_status_codes=GEMINI_RETRYABLE_STATUS_CODES,
+            )
+        ),
+    )
+    if GEMINI_API_KEY
+    else None
+)
 
 
 # ==================================================
@@ -258,10 +278,28 @@ ADDITIONAL RULES:
         )
 
     except Exception as error:
-        print("Gemini API error:", repr(error))
+        status_code = getattr(error, "code", None)
+
+        if status_code in GEMINI_RETRYABLE_STATUS_CODES:
+            print(
+                "Gemini remained temporarily unavailable after retries. "
+                f"HTTP status: {status_code}"
+            )
+            raise HTTPException(
+                status_code=503,
+                detail=(
+                    "BriefReady's AI service is temporarily busy. "
+                    "Please wait a moment and try again."
+                )
+            )
+
+        print("Gemini API error:", type(error).__name__, repr(error))
         raise HTTPException(
             status_code=502,
-            detail="AI analysis failed. Check the VS Code terminal for the actual error."
+            detail=(
+                "AI analysis failed. Please try again. "
+                "If the issue continues, contact the BriefReady team."
+            )
         )
 
 
