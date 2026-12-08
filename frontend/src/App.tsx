@@ -74,7 +74,7 @@ function App() {
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/api/briefs/analyze",
+        "https://briefready-api-xufe.onrender.com/api/briefs/analyze",
         {
           method: "POST",
           headers: {
