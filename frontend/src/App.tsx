@@ -1,6 +1,6 @@
-
 import { useState } from "react";
 import "./App.css";
+
 import AnalysisResults, {
   type AnalysisResult,
 } from "./AnalysisResults";
@@ -110,33 +110,40 @@ function App() {
 
   return (
     <div className="app">
-      {/* ANNOUNCEMENT BAR */}
+            {/* ANNOUNCEMENT BAR */}
       <div className="announcement">
-        <span className="announcement-dot" />
-        Built to bring clarity to every project
-        <span className="announcement-arrow">→</span>
+        <span className="announcement-dot"></span>
+        <span>Clarity before code. Confidence before creation.</span>
+        <span className="announcement-arrow">↗</span>
       </div>
 
       {/* NAVIGATION */}
       <header className="navbar">
         <div className="nav-inner">
-          <a className="brand" href="#home" aria-label="BriefReady home">
-            <span className="brand-mark">B</span>
-            <span>
-              Brief<span className="brand-period">Ready.</span>
-            </span>
-          </a>
+<a className="brand" href="#home" aria-label="BriefReady home">
+  <span className="brand-name">
+    <span className="brand-cap">𝓑</span>
+    <span className="brand-small">𝓻𝓲𝓮𝓯</span>
+    <span className="brand-cap">𝓡</span>
+    <span className="brand-small">𝓮𝓪𝓭𝔂</span>
+  </span>
+</a>
 
           <nav className="nav-links" aria-label="Main navigation">
+            <a href="#home">Home</a>
             <a href="#features">Features</a>
             <a href="#how-it-works">How it works</a>
             <a href="#team">Our team</a>
             <a href="#faq">FAQs</a>
           </nav>
 
-          <button className="nav-cta" onClick={() => scrollTo("try-brief")}>
+          <button
+            className="nav-cta"
+            onClick={() => scrollTo("try-brief")}
+          >
             Try BriefReady <span>↗</span>
           </button>
+
         </div>
       </header>
 
@@ -151,7 +158,7 @@ function App() {
 
             <h1 className="hero-title">
               From unclear requests
-              <span>to confident project plans.</span>
+              <span> to confident project plans.</span>
             </h1>
 
             <p className="hero-description">
@@ -375,23 +382,7 @@ function App() {
               </div>
             </div>
 
-            <div className="floating-note floating-note-top">
-              <span className="floating-check">✓</span>
-
-              <div>
-                <strong>Requirements identified</strong>
-                <small>Clearer project scope</small>
-              </div>
-            </div>
-
-            <div className="floating-note floating-note-bottom">
-              <span className="floating-sparkle">✳</span>
-
-              <div>
-                <strong>Questions generated</strong>
-                <small>Ready for review</small>
-              </div>
-            </div>
+            
           </div>
         </section>
 
@@ -702,8 +693,7 @@ function App() {
             </div>
           </div>
         </section>
-
-        {/* BEFORE AND AFTER */}
+                {/* BEFORE AND AFTER */}
         <section className="section-wrap before-after-section">
           <div className="section-kicker">SEE THE DIFFERENCE</div>
 
@@ -854,9 +844,8 @@ function App() {
         </section>
 
         {/* TRY BRIEFREADY */}
-        <section className="try-section" id="try-brief">
+                <section className="try-section" id="try-brief">
           <div className="section-wrap try-layout">
-
             {/* LEFT CONTENT */}
             <div className="try-content">
               <span className="eyebrow">
@@ -902,7 +891,6 @@ function App() {
 
             {/* RIGHT INTERACTIVE WORKSPACE */}
             <div className="try-workspace">
-
               <div className="workspace-header">
                 <div>
                   <span className="workspace-label">
@@ -1001,7 +989,6 @@ function App() {
                   Try an example request
                   <span className="example-arrow">↗</span>
                 </button>
-
               </div>
             </div>
           </div>
