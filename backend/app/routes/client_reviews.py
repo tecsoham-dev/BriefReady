@@ -13,6 +13,7 @@ from app.database.connection import (
     client_reviews_collection,
 )
 from app.database.project_crud import get_project_by_id
+from app.database.user_crud import get_user_by_id
 from app.schemas.client_review import (
     ClientReviewSubmission,
     ClientReviewLinkResponse,
@@ -20,13 +21,8 @@ from app.schemas.client_review import (
     ClientReviewSubmitResponse,
     DeveloperReviewResponse,
 )
-from app.security.auth import get_current_user
+from app.security.auth import get_current_user, ensure_not_demo_user
 
-
-# Three groups of endpoints:
-# 1. Developer creates review links.
-# 2. Client opens and submits reviews.
-# 3. Developer retrieves client responses.
 
 router = APIRouter(tags=["Client Reviews"])
 
@@ -44,18 +40,13 @@ FRONTEND_BASE_URL = os.getenv(
 ).rstrip("/")
 
 
-# Create indexes when MongoDB is configured.
 if client_reviews_collection is not None:
     client_reviews_collection.create_index(
         "token_hash",
         unique=True
     )
-
     client_reviews_collection.create_index(
-        [
-            ("developer_id", 1),
-            ("created_at", -1)
-        ]
+        [("developer_id", 1), ("created_at", -1)]
     )
 
 
@@ -88,10 +79,6 @@ def check_database():
         )
 
 
-# ==================================================
-# 1. DEVELOPER CREATES A REVIEW LINK
-# ==================================================
-
 @router.post(
     "/api/projects/{project_id}/review-link",
     response_model=ClientReviewLinkResponse
@@ -100,9 +87,9 @@ def create_review_link(
     project_id: str,
     current_user=Depends(get_current_user),
 ):
+    ensure_not_demo_user(current_user)
     check_database()
 
-    # Confirm that this project belongs to the logged-in developer.
     project = get_project_by_id(
         project_id,
         str(current_user["_id"])
@@ -114,9 +101,7 @@ def create_review_link(
             detail="Project not found."
         )
 
-    # Generate a secure, random token.
     raw_token = secrets.token_urlsafe(32)
-
     now = datetime.now(timezone.utc)
     expires_at = now + timedelta(hours=REVIEW_EXPIRY_HOURS)
 
@@ -136,15 +121,8 @@ def create_review_link(
     }
 
     try:
-        result = client_reviews_collection.insert_one(
-            review_document
-        )
-
-        # The raw token is included in the URL only.
-        # Only its hash is stored in MongoDB.
-        review_url = (
-            f"{FRONTEND_BASE_URL}/client-review/{raw_token}"
-        )
+        result = client_reviews_collection.insert_one(review_document)
+        review_url = f"{FRONTEND_BASE_URL}/client-review/{raw_token}"
 
         return ClientReviewLinkResponse(
             message="Client review link created successfully.",
@@ -162,17 +140,12 @@ def create_review_link(
         )
 
 
-# ==================================================
-# 2. CLIENT OPENS THE REVIEW LINK
-# ==================================================
-
 @public_router.get(
     "/{token}",
     response_model=PublicReviewResponse
 )
 def get_public_review(token: str):
     check_database()
-
     review = get_review_by_token(token)
 
     if review is None:
@@ -201,13 +174,11 @@ def get_public_review(token: str):
             {"_id": review["_id"], "status": "pending"},
             {"$set": {"status": "expired"}}
         )
-
         raise HTTPException(
             status_code=410,
             detail="This review link has expired."
         )
 
-    # Fetch only the project associated with this review.
     project = briefs_collection.find_one({
         "_id": review["project_id"],
         "developer_id": review["developer_id"],
@@ -219,29 +190,20 @@ def get_public_review(token: str):
             detail="The associated project was not found."
         )
 
-    # Never expose developer IDs, token hashes or internal fields.
     return {
         "status": "pending",
         "project_id": str(project["_id"]),
-        "project_title": project.get(
-            "project_title", "Untitled Project"
-        ),
+        "project_title": project.get("project_title", "Untitled Project"),
         "client_name": project.get("client_name", "Client"),
         "project_overview": project.get("project_overview", ""),
         "confirmed": project.get("confirmed", []),
         "unclear": project.get("unclear", []),
         "missing": project.get("missing", []),
         "deliverables": project.get("deliverables", []),
-        "clarification_questions": project.get(
-            "clarification_questions", []
-        ),
+        "clarification_questions": project.get("clarification_questions", []),
         "expires_at": review["expires_at"],
     }
 
-
-# ==================================================
-# 3. CLIENT SUBMITS ANSWERS AND CORRECTIONS
-# ==================================================
 
 @public_router.post(
     "/{token}/submit",
@@ -252,13 +214,20 @@ def submit_client_review(
     data: ClientReviewSubmission,
 ):
     check_database()
-
     review = get_review_by_token(token)
 
     if review is None:
         raise HTTPException(
             status_code=404,
             detail="Review link not found."
+        )
+
+    # A public review token must never be able to mutate demo-account data.
+    review_owner = get_user_by_id(str(review["developer_id"]))
+    if review_owner and review_owner.get("is_demo", False):
+        raise HTTPException(
+            status_code=403,
+            detail="The demo account is read-only."
         )
 
     now = datetime.now(timezone.utc)
@@ -274,14 +243,12 @@ def submit_client_review(
             {"_id": review["_id"], "status": "pending"},
             {"$set": {"status": "expired"}}
         )
-
         raise HTTPException(
             status_code=410,
             detail="This review link has expired."
         )
 
     try:
-        # Atomic update prevents a second submission.
         result = client_reviews_collection.update_one(
             {
                 "_id": review["_id"],
@@ -291,14 +258,8 @@ def submit_client_review(
             {
                 "$set": {
                     "client_name": data.client_name,
-                    "answers": [
-                        item.model_dump()
-                        for item in data.answers
-                    ],
-                    "corrections": [
-                        item.model_dump()
-                        for item in data.corrections
-                    ],
+                    "answers": [item.model_dump() for item in data.answers],
+                    "corrections": [item.model_dump() for item in data.corrections],
                     "comments": data.comments,
                     "status": "submitted",
                     "submitted_at": now,
@@ -332,10 +293,6 @@ def submit_client_review(
         )
 
 
-# ==================================================
-# 4. DEVELOPER RETRIEVES ALL CLIENT REVIEWS
-# ==================================================
-
 @router.get(
     "/api/client-reviews",
     response_model=list[DeveloperReviewResponse]
@@ -353,7 +310,6 @@ def get_developer_reviews(
         )
 
         response = []
-
         for review in reviews:
             project = briefs_collection.find_one({
                 "_id": review["project_id"],

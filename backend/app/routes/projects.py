@@ -14,7 +14,7 @@ from app.schemas.project import (
     ProjectStatusUpdate,
     ProjectResponse,
 )
-from app.security.auth import get_current_user
+from app.security.auth import get_current_user, ensure_not_demo_user
 
 
 router = APIRouter(
@@ -53,6 +53,8 @@ def analyze_and_save_project(
     data: ProjectAnalyzeRequest,
     current_user=Depends(get_current_user),
 ):
+    ensure_not_demo_user(current_user)
+
     from app.main import analyze_with_gemini
 
     original_request = data.original_request.strip()
@@ -136,6 +138,8 @@ def edit_project(
     data: ProjectUpdateRequest,
     current_user=Depends(get_current_user),
 ):
+    ensure_not_demo_user(current_user)
+
     updates = data.model_dump(exclude_unset=True)
     updates = {
         key: value
@@ -150,8 +154,6 @@ def edit_project(
         )
 
     try:
-        # A changed client request must be analysed again so the saved
-        # brief does not become inconsistent with its source request.
         if "original_request" in updates:
             from app.main import analyze_with_gemini
 
@@ -203,6 +205,8 @@ def change_project_status(
     data: ProjectStatusUpdate,
     current_user=Depends(get_current_user),
 ):
+    ensure_not_demo_user(current_user)
+
     try:
         result = update_project(
             project_id,
