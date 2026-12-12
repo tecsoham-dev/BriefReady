@@ -43,6 +43,7 @@ class PublicUser(BaseModel):
     id: str
     name: str
     email: str
+    is_demo: bool = False
     created_at: datetime
 
 
