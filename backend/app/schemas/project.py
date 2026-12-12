@@ -74,8 +74,8 @@ class ProjectUpdateRequest(BaseModel):
 class ProjectStatusUpdate(BaseModel):
     status: ProjectStatus = Field(
         description=(
-            "Project status. The frontend derives its display progress "
-            "from this value; the backend does not store a progress percentage."
+            "Project status. The frontend derives display progress from "
+            "this value. The backend does not store a progress percentage."
         )
     )
 
