@@ -16,11 +16,13 @@ ProjectStatus = Literal[
 class ProjectAnalyzeRequest(BaseModel):
     project_title: str = Field(
         default="Untitled Project",
-        max_length=120
+        max_length=120,
+        description="Developer-facing project title."
     )
     client_name: str = Field(
         default="Client",
-        max_length=120
+        max_length=120,
+        description="Name of the client associated with this project."
     )
     original_request: str = Field(min_length=10)
 
@@ -70,7 +72,12 @@ class ProjectUpdateRequest(BaseModel):
 
 
 class ProjectStatusUpdate(BaseModel):
-    status: ProjectStatus
+    status: ProjectStatus = Field(
+        description=(
+            "Project status. The frontend derives its display progress "
+            "from this value; the backend does not store a progress percentage."
+        )
+    )
 
 
 class ProjectResponse(BaseModel):
@@ -84,6 +91,50 @@ class ProjectResponse(BaseModel):
     missing: list[dict[str, Any]]
     deliverables: list[str]
     clarification_questions: list[dict[str, Any]]
-    status: ProjectStatus
+    status: ProjectStatus = Field(
+        description=(
+            "Project status. The frontend derives display progress from "
+            "this value; no progress percentage is returned by the backend."
+        )
+    )
     created_at: datetime
     updated_at: datetime
+
+    model_config = {
+        "json_schema_extra": {
+            "example": {
+                "id": "675a12345678901234567891",
+                "project_title": "E-commerce Website",
+                "client_name": "Olivia Sharma",
+                "original_request": "I need an e-commerce website with product browsing and online payments.",
+                "project_overview": "An e-commerce website for customers to browse and purchase products.",
+                "confirmed": [
+                    {
+                        "requirement": "Product browsing",
+                        "evidence": "product browsing"
+                    }
+                ],
+                "unclear": [],
+                "missing": [
+                    {
+                        "item": "Delivery timeline",
+                        "why_needed": "To plan project milestones."
+                    }
+                ],
+                "deliverables": [
+                    "E-commerce website",
+                    "Product catalogue",
+                    "Checkout flow"
+                ],
+                "clarification_questions": [
+                    {
+                        "question": "Which payment methods should be supported?",
+                        "priority": "High"
+                    }
+                ],
+                "status": "draft",
+                "created_at": "2026-12-12T10:00:00Z",
+                "updated_at": "2026-12-12T10:00:00Z"
+            }
+        }
+    }
