@@ -1,4 +1,3 @@
-from bson.errors import InvalidId
 from pymongo.errors import DuplicateKeyError
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -31,6 +30,7 @@ def make_public_user(user):
         id=str(user["_id"]),
         name=user["name"],
         email=user["email"],
+        is_demo=user.get("is_demo", False),
         created_at=user["created_at"],
     )
 
@@ -41,7 +41,6 @@ def make_public_user(user):
     status_code=status.HTTP_201_CREATED,
 )
 def register(data: RegisterRequest):
-
     existing_user = get_user_by_email(data.email)
 
     if existing_user:
@@ -68,7 +67,6 @@ def register(data: RegisterRequest):
         )
 
     user_data = new_user.to_dict()
-
     token = create_access_token(str(new_user._id))
 
     return AuthResponse(
@@ -79,7 +77,6 @@ def register(data: RegisterRequest):
 
 @router.post("/login", response_model=AuthResponse)
 def login(data: LoginRequest):
-
     user = get_user_by_email(data.email)
 
     if user is None or not verify_password(
