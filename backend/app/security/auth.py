@@ -57,6 +57,15 @@ def decode_access_token(token: str) -> dict:
     )
 
 
+def ensure_not_demo_user(user: dict) -> None:
+    """Block persistent mutations through the shared demo account."""
+    if user.get("is_demo", False):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="The demo account is read-only.",
+        )
+
+
 # Authentication dependency for protected API routes
 def get_current_user(
     credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
