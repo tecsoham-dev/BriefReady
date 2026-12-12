@@ -1,4 +1,3 @@
-
 import os
 import json
 from pathlib import Path
@@ -11,8 +10,22 @@ from fastapi.middleware.cors import CORSMiddleware
 from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field, ValidationError
-from pymongo import MongoClient
 from pymongo.errors import PyMongoError
+
+# Shared MongoDB connection
+from app.database.connection import (
+    MONGODB_URI,
+    mongo_client,
+    briefs_collection,
+)
+
+# Authentication router
+from app.routes.auth import router as auth_router
+from app.routes.projects import router as projects_router
+from app.routes.client_reviews import (
+    router as client_reviews_router,
+    public_router as public_client_reviews_router,
+)
 
 
 # ==================================================
@@ -27,11 +40,6 @@ load_dotenv(ENV_FILE)
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 GEMINI_API_KEY = GEMINI_API_KEY.strip() if GEMINI_API_KEY else None
 
-MONGODB_URI = os.getenv("MONGODB_URI")
-MONGODB_URI = MONGODB_URI.strip() if MONGODB_URI else None
-
-MONGODB_DATABASE = os.getenv("MONGODB_DATABASE", "briefready").strip()
-
 MODEL_NAME = "gemini-3.5-flash-lite"
 
 # Safe diagnostics: never print API keys or database credentials
@@ -39,11 +47,16 @@ print("Environment file found:", ENV_FILE.exists())
 print("Gemini key loaded:", bool(GEMINI_API_KEY))
 print("MongoDB URI loaded:", bool(MONGODB_URI))
 
-# Retry only temporary Gemini/API availability errors.
-# "attempts" includes the first request, so 5 means up to 4 retries.
-GEMINI_RETRYABLE_STATUS_CODES = [408, 429, 500, 502, 503, 504, 529]
 
-# Gemini client with bounded exponential backoff for temporary failures.
+# ==================================================
+# 2. GEMINI CONFIGURATION
+# ==================================================
+
+GEMINI_RETRYABLE_STATUS_CODES = [
+    408, 429, 500, 502, 503, 504, 529
+]
+
+# Gemini client with bounded exponential backoff
 client = (
     genai.Client(
         api_key=GEMINI_API_KEY,
@@ -64,30 +77,6 @@ client = (
 
 
 # ==================================================
-# 2. MONGODB CONNECTION
-# ==================================================
-
-mongo_client = None
-db = None
-briefs_collection = None
-
-if MONGODB_URI:
-    try:
-        mongo_client = MongoClient(
-            MONGODB_URI,
-            serverSelectionTimeoutMS=5000
-        )
-
-        db = mongo_client[MONGODB_DATABASE]
-        briefs_collection = db["briefs"]
-
-        print("MongoDB client configured successfully.")
-
-    except Exception as error:
-        print("MongoDB configuration error:", type(error).__name__)
-
-
-# ==================================================
 # 3. FASTAPI APPLICATION
 # ==================================================
 
@@ -96,6 +85,12 @@ app = FastAPI(
     description="AI-powered Scope Intelligence System",
     version="1.0.0"
 )
+
+# Register authentication endpoints
+app.include_router(auth_router)
+app.include_router(projects_router)
+app.include_router(client_reviews_router)
+app.include_router(public_client_reviews_router)
 
 
 # ==================================================
