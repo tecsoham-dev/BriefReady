@@ -12,11 +12,14 @@ from app.database.connection import (
     briefs_collection,
     client_reviews_collection,
 )
-
 from app.database.project_crud import get_project_by_id
-
-from app.schemas.client_review import ClientReviewSubmission
-
+from app.schemas.client_review import (
+    ClientReviewSubmission,
+    ClientReviewLinkResponse,
+    PublicReviewResponse,
+    ClientReviewSubmitResponse,
+    DeveloperReviewResponse,
+)
 from app.security.auth import get_current_user
 
 
@@ -63,7 +66,6 @@ def hash_review_token(token: str) -> str:
 
 def get_review_by_token(token: str):
     """Find a review using its hashed token."""
-
     if not token or len(token) > 128:
         return None
 
@@ -90,7 +92,10 @@ def check_database():
 # 1. DEVELOPER CREATES A REVIEW LINK
 # ==================================================
 
-@router.post("/api/projects/{project_id}/review-link")
+@router.post(
+    "/api/projects/{project_id}/review-link",
+    response_model=ClientReviewLinkResponse
+)
 def create_review_link(
     project_id: str,
     current_user=Depends(get_current_user),
@@ -141,17 +146,16 @@ def create_review_link(
             f"{FRONTEND_BASE_URL}/client-review/{raw_token}"
         )
 
-        return {
-            "message": "Client review link created successfully.",
-            "review_id": str(result.inserted_id),
-            "review_url": review_url,
-            "status": "pending",
-            "expires_at": expires_at,
-        }
+        return ClientReviewLinkResponse(
+            message="Client review link created successfully.",
+            review_id=str(result.inserted_id),
+            review_url=review_url,
+            status="pending",
+            expires_at=expires_at,
+        )
 
     except PyMongoError as error:
         print("Review link creation error:", type(error).__name__)
-
         raise HTTPException(
             status_code=503,
             detail="Unable to create the client review link."
@@ -162,7 +166,10 @@ def create_review_link(
 # 2. CLIENT OPENS THE REVIEW LINK
 # ==================================================
 
-@public_router.get("/{token}")
+@public_router.get(
+    "/{token}",
+    response_model=PublicReviewResponse
+)
 def get_public_review(token: str):
     check_database()
 
@@ -212,16 +219,15 @@ def get_public_review(token: str):
             detail="The associated project was not found."
         )
 
-    # Do not expose developer IDs, token hashes or internal fields.
+    # Never expose developer IDs, token hashes or internal fields.
     return {
         "status": "pending",
         "project_id": str(project["_id"]),
         "project_title": project.get(
             "project_title", "Untitled Project"
         ),
-        "project_overview": project.get(
-            "project_overview", ""
-        ),
+        "client_name": project.get("client_name", "Client"),
+        "project_overview": project.get("project_overview", ""),
         "confirmed": project.get("confirmed", []),
         "unclear": project.get("unclear", []),
         "missing": project.get("missing", []),
@@ -237,7 +243,10 @@ def get_public_review(token: str):
 # 3. CLIENT SUBMITS ANSWERS AND CORRECTIONS
 # ==================================================
 
-@public_router.post("/{token}/submit")
+@public_router.post(
+    "/{token}/submit",
+    response_model=ClientReviewSubmitResponse
+)
 def submit_client_review(
     token: str,
     data: ClientReviewSubmission,
@@ -300,7 +309,10 @@ def submit_client_review(
         if result.modified_count != 1:
             raise HTTPException(
                 status_code=409,
-                detail="This review could not be submitted. It may have expired or already been submitted."
+                detail=(
+                    "This review could not be submitted. "
+                    "It may have expired or already been submitted."
+                )
             )
 
         return {
@@ -309,9 +321,11 @@ def submit_client_review(
             "submitted_at": now,
         }
 
+    except HTTPException:
+        raise
+
     except PyMongoError as error:
         print("Client review submission error:", type(error).__name__)
-
         raise HTTPException(
             status_code=503,
             detail="Unable to save client review."
@@ -322,7 +336,10 @@ def submit_client_review(
 # 4. DEVELOPER RETRIEVES ALL CLIENT REVIEWS
 # ==================================================
 
-@router.get("/api/client-reviews")
+@router.get(
+    "/api/client-reviews",
+    response_model=list[DeveloperReviewResponse]
+)
 def get_developer_reviews(
     current_user=Depends(get_current_user),
 ):
@@ -350,7 +367,10 @@ def get_developer_reviews(
                     project.get("project_title", "Untitled Project")
                     if project else "Project unavailable"
                 ),
-                "client_name": review.get("client_name"),
+                "client_name": (
+                    review.get("client_name")
+                    or (project.get("client_name", "Client") if project else "Client")
+                ),
                 "status": review["status"],
                 "answers": review.get("answers", []),
                 "corrections": review.get("corrections", []),
@@ -364,7 +384,6 @@ def get_developer_reviews(
 
     except PyMongoError as error:
         print("Review retrieval error:", type(error).__name__)
-
         raise HTTPException(
             status_code=503,
             detail="Unable to retrieve client reviews."
