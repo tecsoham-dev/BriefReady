@@ -308,7 +308,6 @@ def get_or_create_demo_user(password: str):
 
 
 def seed_projects(user_id):
-    now = datetime.now(timezone.utc)
     briefs_collection.create_index(
         [("developer_id", 1), ("demo_key", 1)],
         unique=True,
@@ -316,27 +315,27 @@ def seed_projects(user_id):
     )
 
     for sample in SAMPLE_PROJECTS:
+        demo_key = sample["demo_key"]
+        existing = briefs_collection.find_one({
+            "developer_id": user_id,
+            "demo_key": demo_key,
+        })
+        if existing:
+            continue
+
+        now = datetime.now(timezone.utc)
         document = {
             **sample,
             "developer_id": user_id,
             "created_at": now,
             "updated_at": now,
         }
-        demo_key = document.pop("demo_key")
 
-        briefs_collection.update_one(
-            {
-                "developer_id": user_id,
-                "demo_key": demo_key,
-            },
-            {
-                "$setOnInsert": {
-                    **document,
-                    "demo_key": demo_key,
-                }
-            },
-            upsert=True,
-        )
+        try:
+            briefs_collection.insert_one(document)
+        except DuplicateKeyError:
+            # A concurrent run inserted the same stable sample project.
+            continue
 
 
 def main():
