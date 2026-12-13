@@ -193,7 +193,7 @@ function Dashboard({ user, onLogout }: DashboardProps) {
     }
   };
 
-  const renderProject = (project: SavedProject, index: number) => (
+  const renderProject = (project: SavedProject) => (
     <article key={project.id} className="project-card" style={{ background: "#fff", padding: "20px", borderRadius: "16px", border: "1px solid #eee8f3", boxShadow: "0 5px 18px rgba(60,45,80,0.04)" }}>
       <div className="project-card-top">
         <div className="project-icon">✳</div>
