@@ -39,4 +39,21 @@ if MONGODB_URI:
         print("Shared MongoDB client configured successfully.")
 
     except Exception as error:
-        print("MongoDB configuration error:", type(error).__name__)
+        print("MongoDB configuration error:", type(error).__name__)import os
+from pymongo import MongoClient
+from dotenv import load_dotenv
+
+load_dotenv()
+
+MONGODB_URI = os.getenv("MONGODB_URI")
+
+client = MongoClient(MONGODB_URI)
+
+db = client["briefready"]
+
+# Existing collection
+briefs_collection = db["briefs"]
+
+# Other collections
+users_collection = db["users"]
+client_reviews_collection = db["client_reviews"]
