@@ -7,12 +7,14 @@ def create_review(review):
     return client_reviews_collection.insert_one(review.to_dict())
 
 
-def get_review_by_project(project_id, developer_id):
-    return client_reviews_collection.find_one(
-        {
-            "project_id": ObjectId(project_id),
-            "developer_id": ObjectId(developer_id),
-        }
+def get_reviews_by_project(project_id, developer_id):
+    return list(
+        client_reviews_collection.find(
+            {
+                "project_id": ObjectId(project_id),
+                "developer_id": ObjectId(developer_id),
+            }
+        )
     )
 
 
