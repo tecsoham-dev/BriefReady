@@ -126,12 +126,12 @@ async function apiRequest<T>(
   if (authenticated) {
     const token = getToken();
     if (!token) throw new Error("Please log in to continue.");
-    headers.set("Authorization", \`Bearer \${token}\`);
+    headers.set("Authorization", `Bearer ${token}`);
   }
 
   let response: Response;
   try {
-    response = await fetch(\`\${API_BASE_URL}\${endpoint}\`, {
+    response = await fetch(`${API_BASE_URL}${endpoint}`, {
       ...options,
       headers,
     });
@@ -142,7 +142,7 @@ async function apiRequest<T>(
   }
 
   if (!response.ok) {
-    let errorMessage = \`Request failed (\${response.status}).\`;
+    let errorMessage = `Request failed (${response.status}).`;
     try {
       const errorData = await response.json();
       if (typeof errorData.detail === "string") {
@@ -205,7 +205,7 @@ export async function getProjects(): Promise<ProjectRecord[]> {
 
 export async function getProjectById(id: string): Promise<ProjectRecord> {
   return apiRequest<ProjectRecord>(
-    \`/api/projects/\${encodeURIComponent(id)}\`,
+    `/api/projects/${encodeURIComponent(id)}`,
     { method: "GET" },
     true
   );
@@ -231,7 +231,7 @@ export async function updateProjectStatus(
   status: BackendProjectStatus
 ): Promise<ProjectRecord> {
   return apiRequest<ProjectRecord>(
-    \`/api/projects/\${encodeURIComponent(id)}/status\`,
+    `/api/projects/${encodeURIComponent(id)}/status`,
     {
       method: "PATCH",
       body: JSON.stringify({ status }),
@@ -244,7 +244,7 @@ export async function createClientReviewLink(
   projectId: string
 ): Promise<ClientReviewLink> {
   return apiRequest<ClientReviewLink>(
-    \`/api/projects/\${encodeURIComponent(projectId)}/review-link\`,
+    `/api/projects/${encodeURIComponent(projectId)}/review-link`,
     { method: "POST" },
     true
   );
@@ -262,7 +262,7 @@ export async function getPublicClientReview(
   token: string
 ): Promise<PublicReviewRecord> {
   return apiRequest<PublicReviewRecord>(
-    \`/api/public/reviews/\${encodeURIComponent(token)}\`,
+    `/api/public/reviews/${encodeURIComponent(token)}`,
     { method: "GET" }
   );
 }
@@ -272,7 +272,7 @@ export async function submitPublicClientReview(
   data: ClientReviewSubmission
 ): Promise<{ message: string; status: "submitted"; submitted_at: string }> {
   return apiRequest(
-    \`/api/public/reviews/\${encodeURIComponent(token)}/submit\`,
+    `/api/public/reviews/${encodeURIComponent(token)}/submit`,
     {
       method: "POST",
       body: JSON.stringify(data),

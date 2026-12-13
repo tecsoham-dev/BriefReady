@@ -157,7 +157,7 @@ function Dashboard({ user, onLogout }: DashboardProps) {
     try {
       const updated = await updateProjectStatus(project.id, toBackendStatus(newStatus));
       setProjects((current) => current.map((item) => item.id === updated.id ? fromRecord(updated) : item));
-      setSuccessMessage(\`Project status updated to "\${newStatus}".\`);
+      setSuccessMessage(`Project status updated to "${newStatus}".`);
     } catch (reason) {
       setErrorMessage(reason instanceof Error ? reason.message : "Unable to update project status.");
     } finally {
@@ -197,12 +197,12 @@ function Dashboard({ user, onLogout }: DashboardProps) {
     <article key={project.id} className="project-card" style={{ background: "#fff", padding: "20px", borderRadius: "16px", border: "1px solid #eee8f3", boxShadow: "0 5px 18px rgba(60,45,80,0.04)" }}>
       <div className="project-card-top">
         <div className="project-icon">✳</div>
-        <span className={\`project-status \${project.status.toLowerCase().replaceAll(" ", "-")}\`}>{project.status}</span>
+        <span className={`project-status ${project.status.toLowerCase().replaceAll(" ", "-")}`}>{project.status}</span>
       </div>
       <h3>{project.title}</h3>
       <p className="project-client">Client: {project.client} · {project.date}</p>
       <div className="project-progress-label"><span>Project progress</span><strong>{project.progress}%</strong></div>
-      <div className="project-progress-track"><div style={{ width: \`\${project.progress}%\` }} /></div>
+      <div className="project-progress-track"><div style={{ width: `${project.progress}%` }} /></div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 18 }}>
         <button className="view-all-button" onClick={() => void handleOpenProject(project)}>View Project Details →</button>
         {!isDemo && <button className="view-all-button" disabled={actionLoading} onClick={() => void handleCreateReviewLink(project)}>Create Review Link</button>}
@@ -211,7 +211,7 @@ function Dashboard({ user, onLogout }: DashboardProps) {
         <label style={{ display: "block", marginTop: 16, color: "#514568", fontSize: 12, fontWeight: 600 }}>
           Update status
           <select
-            aria-label={\`Update status for \${project.title}\`}
+            aria-label={`Update status for ${project.title}`}
             value={project.status}
             disabled={actionLoading}
             onChange={(event) => void handleStatusChange(project, event.target.value as ProjectStatus)}
@@ -238,7 +238,7 @@ function Dashboard({ user, onLogout }: DashboardProps) {
         <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 10 }}>
           <strong>Project Progress</strong><strong style={{ color: "#7963ad" }}>{project.progress}%</strong>
         </div>
-        <div className="project-progress-track"><div style={{ width: \`\${project.progress}%\` }} /></div>
+        <div className="project-progress-track"><div style={{ width: `${project.progress}%` }} /></div>
         <p style={{ marginBottom: 0 }}>Status: {project.status}</p>
       </div>
       <div style={{ marginTop: 28 }}>
@@ -318,7 +318,7 @@ function Dashboard({ user, onLogout }: DashboardProps) {
         <div className="sidebar-section-label">WORKSPACE</div>
         <nav className="dashboard-nav">
           {navigation.map((item) => (
-            <button key={item.name} className={\`dashboard-nav-item \${activeTab === item.name ? "active" : ""}\`} onClick={() => { setActiveTab(item.name); setSelectedProjectId(null); }}>
+            <button key={item.name} className={`dashboard-nav-item ${activeTab === item.name ? "active" : ""}`} onClick={() => { setActiveTab(item.name); setSelectedProjectId(null); }}>
               <span>{item.icon}</span>{item.name}
             </button>
           ))}
@@ -330,7 +330,7 @@ function Dashboard({ user, onLogout }: DashboardProps) {
       </aside>
       <main className="dashboard-main">
         <header className="dashboard-topbar">
-          <div><span className="dashboard-breadcrumb">Workspace / {activeTab}{selectedProject ? \` / \${selectedProject.title}\` : ""}</span><p>YOUR PROJECT INTELLIGENCE SPACE</p></div>
+          <div><span className="dashboard-breadcrumb">Workspace / {activeTab}{selectedProject ? ` / ${selectedProject.title}` : ""}</span><p>YOUR PROJECT INTELLIGENCE SPACE</p></div>
           <div className="dashboard-profile"><div className="dashboard-avatar">{(user.name || "D").charAt(0).toUpperCase()}</div><div><strong>{user.name}</strong><span>{isDemo ? "Read-only demo workspace" : user.email}</span></div></div>
         </header>
         <section className="dashboard-content">
