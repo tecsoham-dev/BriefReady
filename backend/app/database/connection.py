@@ -27,7 +27,7 @@ if MONGODB_URI:
         mongo_client = MongoClient(
             MONGODB_URI,
             serverSelectionTimeoutMS=5000,
-            tz_aware=True
+            tz_aware=True,
         )
 
         db = mongo_client[MONGODB_DATABASE]
