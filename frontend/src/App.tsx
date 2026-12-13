@@ -1,9 +1,23 @@
-import { useState } from "react";
+
+import { useEffect, useState } from "react";
 import "./App.css";
 
 import AnalysisResults, {
   type AnalysisResult,
 } from "./AnalysisResults";
+
+import Login from "./auth/Login";
+import Register from "./auth/Register";
+import Dashboard from "./dashboard/Dashboard";
+
+import {
+  getToken,
+  getCurrentUser,
+  loginUser,
+  registerUser,
+  logoutUser,
+  analyzeDemoRequest,
+} from "./api";
 
 const team = [
   { initials: "SS", name: "Swati Sah", role: "Testing & Integration" },
@@ -55,13 +69,43 @@ function App() {
   const [analysis, setAnalysis] = useState<AnalysisResult | null>(null);
   const [loading, setLoading] = useState(false);
 
+  const [authPage, setAuthPage] = useState<
+    "landing" | "login" | "register"
+  >("landing");
+
+  const [showDashboard, setShowDashboard] = useState(false);
+  const [checkingSession, setCheckingSession] = useState(true);
+
+  // Restore the login session when the page is refreshed.
+  useEffect(() => {
+    const restoreSession = async () => {
+      if (!getToken()) {
+        setCheckingSession(false);
+        return;
+      }
+
+      try {
+        await getCurrentUser();
+        setShowDashboard(true);
+      } catch (error) {
+        console.error("Session restoration failed:", error);
+        logoutUser();
+        setShowDashboard(false);
+      } finally {
+        setCheckingSession(false);
+      }
+    };
+
+    restoreSession();
+  }, []);
+
   const scrollTo = (id: string) => {
     document.getElementById(id)?.scrollIntoView({
       behavior: "smooth",
     });
   };
 
-  // REAL BACKEND API INTEGRATION
+  // REAL BACKEND API INTEGRATION FOR THE LANDING PAGE DEMO
   const handleDemo = async () => {
     if (!request.trim()) {
       setDemoMessage("Please enter a project request to get started.");
@@ -73,25 +117,9 @@ function App() {
     setDemoMessage("");
 
     try {
-      const response = await fetch(
-        "https://briefready-api-xufe.onrender.com/api/briefs/analyze",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            request: request.trim(),
-          }),
-        }
-      );
-
-      if (!response.ok) {
-        const error = await response.text();
-        throw new Error(error || `HTTP error: ${response.status}`);
-      }
-
-      const data: AnalysisResult = await response.json();
+      const data = (await analyzeDemoRequest(
+        request.trim()
+      )) as AnalysisResult;
 
       setAnalysis(data);
       setDemoMessage("Analysis completed successfully!");
@@ -108,9 +136,60 @@ function App() {
     }
   };
 
+  // Show a loading screen while checking an existing login session.
+  if (checkingSession) {
+    return (
+      <div className="auth-page">
+        <div className="auth-form-wrap">
+          <h2>BriefReady</h2>
+          <p>Preparing your workspace...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Show the dashboard after successful login or registration.
+  if (showDashboard) {
+    return (
+      <Dashboard
+        onLogout={() => {
+          logoutUser();
+          setShowDashboard(false);
+          setAuthPage("landing");
+        }}
+      />
+    );
+  }
+
+  // LOGIN PAGE
+  if (authPage === "login") {
+    return (
+      <Login
+        onSwitch={() => setAuthPage("register")}
+        onSubmit={async (data) => {
+          await loginUser(data);
+          setShowDashboard(true);
+        }}
+      />
+    );
+  }
+
+  // REGISTER PAGE
+  if (authPage === "register") {
+    return (
+      <Register
+        onSwitch={() => setAuthPage("login")}
+        onSubmit={async (data) => {
+          await registerUser(data);
+          setShowDashboard(true);
+        }}
+      />
+    );
+  }
+
   return (
     <div className="app">
-            {/* ANNOUNCEMENT BAR */}
+      {/* ANNOUNCEMENT BAR */}
       <div className="announcement">
         <span className="announcement-dot"></span>
         <span>Clarity before code. Confidence before creation.</span>
@@ -120,14 +199,14 @@ function App() {
       {/* NAVIGATION */}
       <header className="navbar">
         <div className="nav-inner">
-<a className="brand" href="#home" aria-label="BriefReady home">
-  <span className="brand-name">
-    <span className="brand-cap">𝓑</span>
-    <span className="brand-small">𝓻𝓲𝓮𝓯</span>
-    <span className="brand-cap">𝓡</span>
-    <span className="brand-small">𝓮𝓪𝓭𝔂</span>
-  </span>
-</a>
+          <a className="brand" href="#home" aria-label="BriefReady home">
+            <span className="brand-name">
+              <span className="brand-cap">𝓑</span>
+              <span className="brand-small">𝓻𝓲𝓮𝓯</span>
+              <span className="brand-cap">𝓡</span>
+              <span className="brand-small">𝓮𝓪𝓭𝔂</span>
+            </span>
+          </a>
 
           <nav className="nav-links" aria-label="Main navigation">
             <a href="#home">Home</a>
@@ -138,12 +217,18 @@ function App() {
           </nav>
 
           <button
+            className="nav-auth-button"
+            onClick={() => setAuthPage("login")}
+          >
+            Developer Login
+          </button>
+
+          <button
             className="nav-cta"
             onClick={() => scrollTo("try-brief")}
           >
             Try BriefReady <span>↗</span>
           </button>
-
         </div>
       </header>
 
@@ -381,8 +466,6 @@ function App() {
                 </div>
               </div>
             </div>
-
-            
           </div>
         </section>
 
@@ -693,7 +776,8 @@ function App() {
             </div>
           </div>
         </section>
-                {/* BEFORE AND AFTER */}
+
+        {/* BEFORE AND AFTER */}
         <section className="section-wrap before-after-section">
           <div className="section-kicker">SEE THE DIFFERENCE</div>
 
@@ -844,13 +928,11 @@ function App() {
         </section>
 
         {/* TRY BRIEFREADY */}
-                <section className="try-section" id="try-brief">
+        <section className="try-section" id="try-brief">
           <div className="section-wrap try-layout">
             {/* LEFT CONTENT */}
             <div className="try-content">
-              <span className="eyebrow">
-                TRY BRIEFREADY
-              </span>
+              <span className="eyebrow">TRY BRIEFREADY</span>
 
               <h2>
                 Turn a project idea into a
@@ -917,9 +999,7 @@ function App() {
                     CLIENT PROJECT DESCRIPTION
                   </label>
 
-                  <span className="input-required">
-                    Required
-                  </span>
+                  <span className="input-required">Required</span>
                 </div>
 
                 <textarea
@@ -1015,7 +1095,10 @@ function App() {
 
           <div className="team-grid">
             {team.map((member) => (
-              <article className="team-card" key={member.initials}>
+              <article
+                className="team-card"
+                key={member.initials}
+              >
                 <div className="avatar">{member.initials}</div>
                 <h3>{member.name}</h3>
                 <p>{member.role}</p>

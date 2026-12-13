@@ -4585,3 +4585,39 @@ svg {
   display: block;
   margin-top: 8px;
 }
+
+/* Developer Login navbar button */
+
+.nav-auth-button {
+  flex-shrink: 0;
+  padding: 11px 15px;
+  border: 1px solid #ded5eb;
+  border-radius: 9px;
+  background: #fff;
+  color: #685294;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .2s ease;
+}
+
+.nav-auth-button:hover {
+  background: #eee7f8;
+  border-color: #b9a8d7;
+  transform: translateY(-1px);
+}
+
+@media (max-width: 900px) {
+  .nav-auth-button {
+    padding: 9px 10px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 700px) {
+  .nav-auth-button {
+    padding: 8px 10px;
+    font-size: 10px;
+  }
+}
