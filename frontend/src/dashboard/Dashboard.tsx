@@ -2,7 +2,6 @@
 import { useState } from "react";
 import "./Dashboard.css";
 import NewProject from "./NewProject";
-import type { AnalysisResult } from "../AnalysisResults";
 import ClientInterview from "./ClientInterview";
 
 type ProjectStatus =
@@ -224,7 +223,7 @@ function Dashboard({ onLogout, onSaveProject }: DashboardProps) {
     setReviewingProjectKey(null);
   };
 
-  const renderProject = (project: SavedProject, index: number) => (
+  const renderProject = (project: SavedProject) => (
     <div
       key={`${projectKey(project)}-${index}`}
       style={{

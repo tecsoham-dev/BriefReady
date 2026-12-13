@@ -9,6 +9,7 @@ import AnalysisResults, {
 import Login from "./auth/Login";
 import Register from "./auth/Register";
 import Dashboard from "./dashboard/Dashboard";
+import PublicClientReview from "./auth/PublicClientReview";
 
 import {
   getToken,
@@ -17,6 +18,7 @@ import {
   registerUser,
   logoutUser,
   analyzeDemoRequest,
+  type AuthUser,
 } from "./api";
 
 const team = [
@@ -73,8 +75,9 @@ function App() {
     "landing" | "login" | "register"
   >("landing");
 
-  const [showDashboard, setShowDashboard] = useState(false);
+  const [user, setUser] = useState<AuthUser | null>(null);
   const [checkingSession, setCheckingSession] = useState(true);
+  const publicReviewToken = window.location.pathname.match(/^\/client-review\/([^/]+)\/?$/)?.[1];
 
   // Restore the login session when the page is refreshed.
   useEffect(() => {
@@ -85,12 +88,12 @@ function App() {
       }
 
       try {
-        await getCurrentUser();
-        setShowDashboard(true);
+        const currentUser = await getCurrentUser();
+        setUser(currentUser);
       } catch (error) {
         console.error("Session restoration failed:", error);
         logoutUser();
-        setShowDashboard(false);
+        setUser(null);
       } finally {
         setCheckingSession(false);
       }
@@ -136,6 +139,11 @@ function App() {
     }
   };
 
+  // Public client-review links are token-authorised and do not require login.
+  if (publicReviewToken) {
+    return <PublicClientReview token={decodeURIComponent(publicReviewToken)} />;
+  }
+
   // Show a loading screen while checking an existing login session.
   if (checkingSession) {
     return (
@@ -148,13 +156,14 @@ function App() {
     );
   }
 
-  // Show the dashboard after successful login or registration.
-  if (showDashboard) {
+  // Show the authenticated developer workspace.
+  if (user) {
     return (
       <Dashboard
+        user={user}
         onLogout={() => {
           logoutUser();
-          setShowDashboard(false);
+          setUser(null);
           setAuthPage("landing");
         }}
       />
@@ -167,8 +176,8 @@ function App() {
       <Login
         onSwitch={() => setAuthPage("register")}
         onSubmit={async (data) => {
-          await loginUser(data);
-          setShowDashboard(true);
+          const authenticatedUser = await loginUser(data);
+          setUser(authenticatedUser);
         }}
       />
     );
@@ -180,8 +189,8 @@ function App() {
       <Register
         onSwitch={() => setAuthPage("login")}
         onSubmit={async (data) => {
-          await registerUser(data);
-          setShowDashboard(true);
+          const authenticatedUser = await registerUser(data);
+          setUser(authenticatedUser);
         }}
       />
     );

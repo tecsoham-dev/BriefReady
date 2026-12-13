@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/client-review/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
