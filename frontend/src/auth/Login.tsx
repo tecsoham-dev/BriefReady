@@ -1,6 +1,6 @@
 
 import "./Auth.css";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 type LoginProps = {
   onSwitch: () => void;
@@ -19,7 +19,29 @@ function Login({ onSwitch, onSubmit }: LoginProps) {
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  const [loadingMessage, setLoadingMessage] = useState("");
   const [isDemoLogin, setIsDemoLogin] = useState(false);
+
+  useEffect(() => {
+    if (!loading) return;
+
+    setLoadingMessage("Connecting securely to BriefReady…");
+    const wakeUpTimer = window.setTimeout(() => {
+      setLoadingMessage(
+        "Your sign-in is being processed. The first connection can take longer if the server has been idle."
+      );
+    }, 5000);
+    const waitingTimer = window.setTimeout(() => {
+      setLoadingMessage(
+        "Still connecting — please keep this page open. Your request is in progress, so you do not need to submit again."
+      );
+    }, 15000);
+
+    return () => {
+      window.clearTimeout(wakeUpTimer);
+      window.clearTimeout(waitingTimer);
+    };
+  }, [loading]);
 
   const performLogin = async (
     loginEmail: string,
@@ -49,6 +71,7 @@ function Login({ onSwitch, onSubmit }: LoginProps) {
       );
     } finally {
       setLoading(false);
+      setLoadingMessage("");
       setIsDemoLogin(false);
     }
   };
@@ -186,6 +209,13 @@ function Login({ onSwitch, onSubmit }: LoginProps) {
               {!loading && <span aria-hidden="true">→</span>}
             </button>
           </form>
+
+          {loading && (
+            <div className="auth-loading-status" role="status" aria-live="polite">
+              <span className="auth-loading-spinner" aria-hidden="true" />
+              <span>{loadingMessage || "Connecting securely to BriefReady…"}</span>
+            </div>
+          )}
 
           <div className="judge-demo-card">
             <div className="judge-demo-icon">✦</div>

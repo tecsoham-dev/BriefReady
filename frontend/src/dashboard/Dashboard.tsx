@@ -88,6 +88,7 @@ function Dashboard({ user, onLogout }: DashboardProps) {
   const [projects, setProjects] = useState<SavedProject[]>([]);
   const [reviews, setReviews] = useState<ClientReviewRecord[]>([]);
   const [loading, setLoading] = useState(true);
+  const [showSlowLoadingHint, setShowSlowLoadingHint] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
@@ -116,6 +117,16 @@ function Dashboard({ user, onLogout }: DashboardProps) {
   useEffect(() => {
     void refreshWorkspace();
   }, [refreshWorkspace]);
+
+  useEffect(() => {
+    if (!loading) {
+      setShowSlowLoadingHint(false);
+      return;
+    }
+
+    const timer = window.setTimeout(() => setShowSlowLoadingHint(true), 7000);
+    return () => window.clearTimeout(timer);
+  }, [loading]);
 
   const navigation = [
     { name: "Overview", icon: "⌂" },
@@ -375,7 +386,20 @@ function Dashboard({ user, onLogout }: DashboardProps) {
               <button className="view-all-button" onClick={() => void copyReviewLink()}>Copy link</button>
             </div>
           )}
-          {loading ? <p>Loading your workspace…</p> : (
+          {loading ? (
+            <div className="workspace-loading" role="status" aria-live="polite">
+              <span className="workspace-loading-spinner" aria-hidden="true" />
+              <div>
+                <h2>Preparing your workspace…</h2>
+                <p>We're securely loading your projects and client reviews.</p>
+                {showSlowLoadingHint && (
+                  <p className="workspace-loading-note">
+                    This connection is taking a little longer than usual. Please keep this page open — your workspace is still loading.
+                  </p>
+                )}
+              </div>
+            </div>
+          ) : (
             <>
               {activeTab === "Overview" && (
                 <>

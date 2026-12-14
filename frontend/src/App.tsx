@@ -18,6 +18,7 @@ import {
   registerUser,
   logoutUser,
   analyzeDemoRequest,
+  warmUpBackend,
   type AuthUser,
 } from "./api";
 
@@ -102,6 +103,13 @@ function App() {
 
     restoreSession();
   }, []);
+
+  // Wake a sleeping backend when someone opens an authentication screen.
+  useEffect(() => {
+    if (authPage === "login" || authPage === "register") {
+      void warmUpBackend();
+    }
+  }, [authPage]);
 
   const scrollTo = (id: string) => {
     document.getElementById(id)?.scrollIntoView({
