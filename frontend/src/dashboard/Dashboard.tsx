@@ -344,6 +344,15 @@ function Dashboard({ user, onLogout }: DashboardProps) {
               <span>{item.icon}</span>{item.name}
             </button>
           ))}
+          <button
+            type="button"
+            className="dashboard-nav-item mobile-dashboard-logout"
+            onClick={onLogout}
+            aria-label="Log out of BriefReady"
+          >
+            <span aria-hidden="true">↪</span>
+            Log out
+          </button>
         </nav>
         <div className="sidebar-bottom">
           <div className="sidebar-help"><span>✦</span><strong>Need a little help?</strong><p>Make every project clearer with BriefReady.</p><button onClick={() => setActiveTab("Overview")}>Explore workspace →</button></div>
