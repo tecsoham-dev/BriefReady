@@ -719,3 +719,34 @@
   opacity: 0.65;
   cursor: not-allowed;
 }
+
+
+/* Login connection status for slow or sleeping backend starts. */
+.auth-loading-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  margin-top: 14px;
+  padding: 13px 14px;
+  border: 1px solid #e5dced;
+  border-radius: 11px;
+  background: #f6f1fa;
+  color: #5f5571;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.auth-loading-spinner {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  margin-top: 1px;
+  border: 2px solid #d9cde8;
+  border-top-color: #7963ad;
+  border-radius: 50%;
+  animation: authLoadingSpin 0.8s linear infinite;
+}
+
+@keyframes authLoadingSpin {
+  to { transform: rotate(360deg); }
+}
