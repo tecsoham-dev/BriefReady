@@ -86,8 +86,6 @@ function App() {
     const restoreSession = async () => {
       if (!getToken()) {
         setCheckingSession(false);
-        // Start waking a sleeping API while visitors review the landing/login flow.
-        void warmUpBackend();
         return;
       }
 
@@ -105,6 +103,13 @@ function App() {
 
     restoreSession();
   }, []);
+
+  // Wake a sleeping backend when someone opens an authentication screen.
+  useEffect(() => {
+    if (authPage === "login" || authPage === "register") {
+      void warmUpBackend();
+    }
+  }, [authPage]);
 
   const scrollTo = (id: string) => {
     document.getElementById(id)?.scrollIntoView({
