@@ -93,6 +93,13 @@ app.include_router(client_reviews_router)
 app.include_router(public_client_reviews_router)
 
 
+
+@app.get("/health", tags=["Health"])
+def health_check():
+    """Lightweight endpoint used to wake the API before login."""
+    return {"status": "ok"}
+
+
 # ==================================================
 # 4. CORS CONFIGURATION
 # ==================================================
