@@ -932,3 +932,59 @@
     color: #8f3447;
   }
 }
+
+
+/* Clear feedback while the authenticated workspace loads. */
+.workspace-loading {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  max-width: 620px;
+  margin: 28px auto;
+  padding: 24px;
+  border: 1px solid #e8e0f0;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .9);
+  color: #554d65;
+  box-shadow: 0 8px 24px rgba(57, 48, 79, .045);
+}
+
+.workspace-loading h2 {
+  margin: 0 0 7px;
+  color: #39304f;
+  font-size: 18px;
+}
+
+.workspace-loading p {
+  margin: 0;
+  color: #777083;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.workspace-loading .workspace-loading-note {
+  margin-top: 10px;
+  color: #7963ad;
+}
+
+.workspace-loading-spinner {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  margin-top: 1px;
+  border: 3px solid #e5dced;
+  border-top-color: #7963ad;
+  border-radius: 50%;
+  animation: workspaceLoadingSpin .8s linear infinite;
+}
+
+@keyframes workspaceLoadingSpin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 650px) {
+  .workspace-loading {
+    margin: 8px 0;
+    padding: 19px 16px;
+  }
+}
