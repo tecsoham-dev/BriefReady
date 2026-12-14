@@ -94,25 +94,6 @@ app.include_router(public_client_reviews_router)
 
 
 
-@app.get("/health", tags=["Health"])
-def health_check():
-    """Wake the API and establish the database connection before login."""
-    if mongo_client is None:
-        raise HTTPException(
-            status_code=503,
-            detail="The BriefReady database is not configured.",
-        )
-
-    try:
-        mongo_client.admin.command("ping")
-    except PyMongoError as error:
-        print("Health check database error:", type(error).__name__)
-        raise HTTPException(
-            status_code=503,
-            detail="The BriefReady database is temporarily unavailable.",
-        )
-
-    return {"status": "ok", "database": "connected"}
 
 
 # ==================================================
