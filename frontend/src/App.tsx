@@ -18,6 +18,7 @@ import {
   registerUser,
   logoutUser,
   analyzeDemoRequest,
+  warmUpBackend,
   type AuthUser,
 } from "./api";
 
@@ -85,6 +86,8 @@ function App() {
     const restoreSession = async () => {
       if (!getToken()) {
         setCheckingSession(false);
+        // Start waking a sleeping API while visitors review the landing/login flow.
+        void warmUpBackend();
         return;
       }
 
