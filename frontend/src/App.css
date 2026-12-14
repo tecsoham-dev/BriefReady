@@ -4621,3 +4621,129 @@ svg {
     font-size: 10px;
   }
 }
+
+
+/* Responsive mobile navigation */
+.mobile-menu-toggle {
+  display: none;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 5px;
+  padding: 0;
+  border: 1px solid #e7e0ef;
+  border-radius: 11px;
+  background: #ffffff;
+  color: #39304f;
+  cursor: pointer;
+}
+
+.mobile-menu-toggle span {
+  display: block;
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: #51416f;
+}
+
+.mobile-nav-actions {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .nav-inner {
+    position: relative;
+    min-height: 68px;
+    padding: 0 16px;
+    gap: 10px;
+  }
+
+  .mobile-menu-toggle {
+    display: inline-flex;
+  }
+
+  .nav-auth-button,
+  .nav-cta {
+    display: none;
+  }
+
+  .nav-links {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 110;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 10px 18px 18px;
+    background: #ffffff;
+    border-top: 1px solid #f0ebf4;
+    border-bottom: 1px solid #e9e2ef;
+    box-shadow: 0 16px 28px rgba(57, 48, 79, 0.10);
+  }
+
+  .nav-links.is-open {
+    display: flex;
+  }
+
+  .nav-links > a {
+    display: block;
+    padding: 13px 4px;
+    border-bottom: 1px solid #f1edf5;
+    color: #514762;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .mobile-nav-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 9px;
+    padding-top: 14px;
+  }
+
+  .mobile-nav-actions button {
+    width: 100%;
+    min-height: 45px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .mobile-nav-login {
+    border: 1px solid #ded5eb;
+    background: #ffffff;
+    color: #685294;
+  }
+
+  .mobile-nav-cta {
+    border: 1px solid #7963ad;
+    background: #7963ad;
+    color: #ffffff;
+  }
+}
+
+@media (max-width: 360px) {
+  .nav-inner {
+    padding-inline: 12px;
+  }
+
+  .brand-name {
+    font-size: 18px;
+  }
+
+  .brand-cap {
+    font-size: 27px;
+  }
+
+  .brand-small {
+    font-size: 18px;
+  }
+}
