@@ -201,8 +201,20 @@ function Dashboard({ user, onLogout }: DashboardProps) {
       </div>
       <h3>{project.title}</h3>
       <p className="project-client">Client: {project.client} · {project.date}</p>
-      <div className="project-progress-label"><span>Project progress</span><strong>{project.progress}%</strong></div>
-      <div className="project-progress-track"><div style={{ width: `${project.progress}%` }} /></div>
+      <div className="project-progress-label">
+        <span>Project progress:</span>
+        <strong>{project.progress}%</strong>
+      </div>
+      <div
+        className="project-progress-track"
+        role="progressbar"
+        aria-label={`Project progress for ${project.title}`}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={project.progress}
+      >
+        <div style={{ width: `${project.progress}%` }} />
+      </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 18 }}>
         <button className="view-all-button" onClick={() => void handleOpenProject(project)}>View Project Details →</button>
         {!isDemo && <button className="view-all-button" disabled={actionLoading} onClick={() => void handleCreateReviewLink(project)}>Create Review Link</button>}
@@ -235,10 +247,20 @@ function Dashboard({ user, onLogout }: DashboardProps) {
       <h1 style={{ color: "#39304f", marginBottom: 8 }}>{project.title}</h1>
       <p style={{ color: "#777" }}>Client: {project.client} · Updated: {project.date}</p>
       <div style={{ marginTop: 24, padding: 20, background: "#f0ebf8", borderRadius: 15 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 10 }}>
-          <strong>Project Progress</strong><strong style={{ color: "#7963ad" }}>{project.progress}%</strong>
+        <div className="project-progress-label detail-progress-label">
+          <span>Project progress:</span>
+          <strong>{project.progress}%</strong>
         </div>
-        <div className="project-progress-track"><div style={{ width: `${project.progress}%` }} /></div>
+        <div
+          className="project-progress-track"
+          role="progressbar"
+          aria-label={`Project progress for ${project.title}`}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={project.progress}
+        >
+          <div style={{ width: `${project.progress}%` }} />
+        </div>
         <p style={{ marginBottom: 0 }}>Status: {project.status}</p>
       </div>
       <div style={{ marginTop: 28 }}>
