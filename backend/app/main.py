@@ -93,9 +93,6 @@ app.include_router(client_reviews_router)
 app.include_router(public_client_reviews_router)
 
 
-
-
-
 # ==================================================
 # 4. CORS CONFIGURATION
 # ==================================================
