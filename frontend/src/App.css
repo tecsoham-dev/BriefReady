@@ -4747,3 +4747,30 @@ svg {
     font-size: 18px;
   }
 }
+
+
+/* Keep the mobile menu toggle at the far right of the navbar. */
+@media (max-width: 760px) {
+  .navbar .nav-inner {
+    width: 100%;
+    max-width: none;
+    box-sizing: border-box;
+    margin: 0 auto;
+    padding: 0 2px;
+    gap: 12px;
+    justify-content: space-between;
+  }
+
+  .navbar .brand {
+    margin-right: auto;
+  }
+
+  .navbar .mobile-menu-toggle {
+    position: relative;
+    inset: auto;
+    flex: 0 0 42px;
+    margin-left: auto;
+    align-self: center;
+    transform: none;
+  }
+}
