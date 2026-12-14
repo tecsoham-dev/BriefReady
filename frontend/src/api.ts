@@ -199,6 +199,17 @@ export async function getCurrentUser(): Promise<AuthUser> {
   return apiRequest<AuthUser>("/api/auth/me", { method: "GET" }, true);
 }
 
+
+// Best-effort API warm-up. This runs in the background while the visitor
+// is viewing the login page so a sleeping host can start before sign-in.
+export async function warmUpBackend(): Promise<void> {
+  try {
+    await apiRequest<{ status: string }>("/health", { method: "GET" });
+  } catch {
+    // Login itself will display a connection error if the API is unavailable.
+  }
+}
+
 export async function getProjects(): Promise<ProjectRecord[]> {
   return apiRequest<ProjectRecord[]>("/api/projects", { method: "GET" }, true);
 }
